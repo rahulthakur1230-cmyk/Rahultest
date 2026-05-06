@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AurumBill | Jewellery Billing Software</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Jewellery Billing Software</p>
+        <h1>AurumBill</h1>
+        <p class="header-copy">
+          Create accurate gold, silver, and diamond invoices with live tax, wastage,
+          making charge, and payment calculations.
+        </p>
+      </div>
+      <div class="header-card">
+        <span>Today&apos;s gold rate</span>
+        <strong id="displayGoldRate">₹6,250/g</strong>
+        <small>Editable per invoice</small>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel invoice-builder" aria-labelledby="builderTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Invoice details</p>
+            <h2 id="builderTitle">Build customer bill</h2>
+          </div>
+          <button id="resetBtn" class="ghost-button" type="button">New invoice</button>
+        </div>
+
+        <form id="billingForm" class="billing-form">
+          <div class="grid two-columns">
+            <label>
+              Invoice number
+              <input id="invoiceNo" name="invoiceNo" type="text" required />
+            </label>
+            <label>
+              Invoice date
+              <input id="invoiceDate" name="invoiceDate" type="date" required />
+            </label>
+            <label>
+              Customer name
+              <input id="customerName" name="customerName" type="text" placeholder="e.g. Priya Sharma" required />
+            </label>
+            <label>
+              Mobile number
+              <input id="mobile" name="mobile" type="tel" placeholder="9876543210" />
+            </label>
+            <label>
+              Gold rate (₹/g)
+              <input id="goldRate" name="goldRate" type="number" min="0" step="0.01" value="6250" required />
+            </label>
+            <label>
+              GST (%)
+              <input id="gstRate" name="gstRate" type="number" min="0" step="0.01" value="3" required />
+            </label>
+          </div>
+
+          <div class="item-card">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Line item</p>
+                <h3>Add ornament</h3>
+              </div>
+              <button id="addItemBtn" class="primary-button" type="button">Add item</button>
+            </div>
+            <div class="grid item-grid">
+              <label>
+                Ornament
+                <input id="itemName" type="text" placeholder="22K Necklace" />
+              </label>
+              <label>
+                Purity
+                <select id="purity">
+                  <option value="24">24K</option>
+                  <option value="22" selected>22K</option>
+                  <option value="18">18K</option>
+                  <option value="14">14K</option>
+                </select>
+              </label>
+              <label>
+                Weight (g)
+                <input id="weight" type="number" min="0" step="0.001" />
+              </label>
+              <label>
+                Wastage (%)
+                <input id="wastage" type="number" min="0" step="0.01" value="0" />
+              </label>
+              <label>
+                Making charge
+                <input id="making" type="number" min="0" step="0.01" value="0" />
+              </label>
+              <label>
+                Stone/diamond (₹)
+                <input id="stone" type="number" min="0" step="0.01" value="0" />
+              </label>
+            </div>
+          </div>
+        </form>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Purity</th>
+                <th>Weight</th>
+                <th>Metal</th>
+                <th>Charges</th>
+                <th>Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+          <p id="emptyState" class="empty-state">No ornaments added yet. Add a line item to start billing.</p>
+        </div>
+      </section>
+
+      <aside class="panel summary-panel" aria-labelledby="summaryTitle">
+        <p class="eyebrow">Live preview</p>
+        <h2 id="summaryTitle">Invoice summary</h2>
+        <div class="customer-preview">
+          <strong id="previewCustomer">Walk-in customer</strong>
+          <span id="previewInvoice">Invoice</span>
+        </div>
+        <dl class="totals">
+          <div><dt>Metal value</dt><dd id="metalTotal">₹0.00</dd></div>
+          <div><dt>Making + stones</dt><dd id="chargesTotal">₹0.00</dd></div>
+          <div><dt>Taxable amount</dt><dd id="taxableTotal">₹0.00</dd></div>
+          <div><dt>GST</dt><dd id="gstTotal">₹0.00</dd></div>
+          <div class="grand-total"><dt>Grand total</dt><dd id="grandTotal">₹0.00</dd></div>
+        </dl>
+        <div class="payment-box">
+          <label>
+            Advance paid (₹)
+            <input id="advancePaid" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <div class="balance-line">
+            <span>Balance due</span>
+            <strong id="balanceDue">₹0.00</strong>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="saveBtn" class="primary-button wide" type="button">Save invoice</button>
+          <button id="printBtn" class="ghost-button wide" type="button">Print bill</button>
+        </div>
+        <p class="note">Saved invoices are stored locally in this browser for fast counter billing.</p>
+      </aside>
+
+      <section class="panel saved-panel" aria-labelledby="savedTitle">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Ledger</p>
+            <h2 id="savedTitle">Saved invoices</h2>
+          </div>
+          <button id="clearSavedBtn" class="ghost-button" type="button">Clear</button>
+        </div>
+        <div id="savedInvoices" class="saved-list"></div>
+      </section>
+    </main>
+
+    <script src="src/app.js"></script>
+  </body>
+</html>
